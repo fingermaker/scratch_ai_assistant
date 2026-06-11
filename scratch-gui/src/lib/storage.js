@@ -2,6 +2,11 @@ import {ScratchStorage} from 'scratch-storage';
 
 import defaultProject from './default-project';
 
+const OFFICIAL_SCRATCH_ASSET_HOSTS = [
+    'https://cdn.assets.scratch.mit.edu',
+    'https://assets.scratch.mit.edu'
+];
+
 /**
  * Wrapper for ScratchStorage which adds default web sources.
  * @todo make this more configurable
@@ -9,6 +14,7 @@ import defaultProject from './default-project';
 class Storage extends ScratchStorage {
     constructor () {
         super();
+        this.assetHost = OFFICIAL_SCRATCH_ASSET_HOSTS[0];
         this.cacheDefaultProject();
     }
     addOfficialScratchWebStores () {
@@ -27,6 +33,15 @@ class Storage extends ScratchStorage {
             this.getAssetCreateConfig.bind(this),
             this.getAssetCreateConfig.bind(this)
         );
+        OFFICIAL_SCRATCH_ASSET_HOSTS.forEach(assetHost => {
+            this.addWebStore(
+                [this.AssetType.ImageVector, this.AssetType.ImageBitmap, this.AssetType.Sound],
+                asset => {
+                    if (assetHost === this.assetHost) return false;
+                    return this.getAssetGetConfigForHost(assetHost, asset);
+                }
+            );
+        });
         this.addWebStore(
             [this.AssetType.Sound],
             asset => `static/extension-assets/scratch3_music/${asset.assetId}.${asset.dataFormat}`
@@ -56,10 +71,13 @@ class Storage extends ScratchStorage {
         };
     }
     setAssetHost (assetHost) {
-        this.assetHost = assetHost;
+        this.assetHost = assetHost || OFFICIAL_SCRATCH_ASSET_HOSTS[0];
     }
     getAssetGetConfig (asset) {
-        return `${this.assetHost}/internalapi/asset/${asset.assetId}.${asset.dataFormat}/get/`;
+        return this.getAssetGetConfigForHost(this.assetHost, asset);
+    }
+    getAssetGetConfigForHost (assetHost, asset) {
+        return `${assetHost}/internalapi/asset/${asset.assetId}.${asset.dataFormat}/get/`;
     }
     getAssetCreateConfig (asset) {
         return {

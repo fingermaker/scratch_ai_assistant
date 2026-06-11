@@ -211,7 +211,11 @@ const soundUpload = function (fileData, fileType, storage, handleSound, handleEr
 const spriteUpload = function (fileData, fileType, spriteName, storage, handleSprite, handleError = () => {}) {
     switch (fileType) {
     case '':
-    case 'application/zip': { // We think this is a .sprite2 or .sprite3 file
+    case 'application/zip':
+    case 'application/x-zip-compressed':
+    case 'application/octet-stream':
+    case 'application/x.scratch.sprite2':
+    case 'application/x.scratch.sprite3': { // We think this is a .sprite2 or .sprite3 file
         handleSprite(new Uint8Array(fileData));
         return;
     }
